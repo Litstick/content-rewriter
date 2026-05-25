@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛道内容仿写工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .btn-danger {
+            background: #ff4757;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #ff3344;
+        }
+        
+        .btn-success {
+            background: #2ed573;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #26c066;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+        
+        /* 赛道列表 */
+        .track-list {
+            display: grid;
+            gap: 16px;
+        }
+        
+        .track-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        
+        .track-item:hover {
+            transform: translateX(4px);
+        }
+        
+        .track-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .track-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .track-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .track-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        /* 设置面板 */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        /* 结果列表 */
+        .result-list {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .result-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .result-info {
+            flex: 1;
+        }
+        
+        .result-info h4 {
+            margin-bottom: 4px;
+            color: #333;
+        }
+        
+        .result-info p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            font-size: 1.3rem;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        /* 状态标签 */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-paused {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .toast-success {
+            background: #2ed573;
+        }
+        
+        .toast-error {
+            background: #ff4757;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .track-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            
+            .track-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>🚀 赛道内容仿写工具</h1>
+            <p>选择赛道，自动搜索热门内容，AI 智能仿写</p>
+        </div>
+        
+        <!-- 赛道管理 -->
+        <div class="card">
+            <div class="card-title">赛道管理</div>
+            
+            <div style="margin-bottom: 20px;">
+                <button class="btn btn-primary" onclick="openAddTrackModal()">
+                    <span>➕</span> 添加赛道
+                </button>
+            </div>
+            
+            <div id="trackList" class="track-list">
+                <!-- 赛道列表将动态加载 -->
+            </div>
+        </div>
+        
+        <!-- 设置面板 -->
+        <div class="card">
+            <div class="card-title">全局设置</div>
+            
+            <div class="settings-grid">
+                <div class="form-group">
+                    <label>每日仿写数量</label>
+                    <input type="number" id="dailyCount" min="1" max="10" value="3">
+                </div>
+                
+                <div class="form-group">
+                    <label>定时执行时间</label>
+                    <input type="time" id="scheduleTime" value="08:00">
+                </div>
+                
+                <div class="form-group">
+                    <label>时区</label>
+                    <select id="timezone">
+                        <option value="Asia/Shanghai">北京时间 (UTC+8)</option>
+                        <option value="America/Los_Angeles">洛杉矶时间 (UTC-8)</option>
+                        <option value="Europe/London">伦敦时间 (UTC+0)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+            </div>
+        </div>
+        
+        <!-- 历史结果 -->
+        <div class="card">
+            <div class="card-title">历史结果</div>
+            
+            <div id="resultList" class="result-list">
+                <!-- 结果列表将动态加载 -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- 添加赛道模态框 -->
+    <div id="addTrackModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>添加新赛道</h2>
+                <button class="modal-close" onclick="closeAddTrackModal()">&times;</button>
+            </div>
+            
+            <form id="addTrackForm" onsubmit="addTrack(event)">
+                <div class="form-group">
+                    <label>赛道名称 *</label>
+                    <input type="text" id="trackName" required placeholder="例如：健身减肥、理财投资">
+                </div>
+                
+                <div class="form-group">
+                    <label>关键词（逗号分隔）*</label>
+                    <input type="text" id="trackKeywords" required placeholder="例如：健身,减肥,增肌">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>内容风格</label>
+                        <select id="trackStyle">
+                            <option value="专业">专业</option>
+                            <option value="轻松">轻松</option>
+                            <option value="干货">干货</option>
+                            <option value="故事">故事</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>目标受众</label>
+                        <input type="text" id="trackAudience" placeholder="例如：健身爱好者">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="trackNote" rows="2" placeholder="可选的备注信息"></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 12px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary">添加赛道</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeAddTrackModal()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 执行结果模态框 -->
+    <div id="resultModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h2>仿写结果</h2>
+                <button class="modal-close" onclick="closeResultModal()">&times;</button>
+            </div>
+            
+            <div id="resultContent">
+                <!-- 结果内容将动态加载 -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // API 基础路径
+        const API_BASE = '/api';
+        
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTracks();
+            loadSettings();
+            loadResults();
+        });
+        
+        // 加载赛道列表
+        async function loadTracks() {
+            try {
+                const response = await fetch(`${API_BASE}/tracks`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderTracks(data.tracks);
+                }
+            } catch (error) {
+                showToast('加载赛道失败', 'error');
+            }
+        }
+        
+        // 渲染赛道列表
+        function renderTracks(tracks) {
+            const container = document.getElementById('trackList');
+            
+            if (tracks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                        <p>暂无赛道，点击上方按钮添加</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = tracks.map(track => `
+                <div class="track-item">
+                    <div class="track-info">
+                        <h3>${track.name}</h3>
+                        <div class="track-meta">
+                            <span>🔑 ${track.keywords}</span>
+                            <span>📝 ${track.style || '专业'}</span>
+                            <span>👥 ${track.target_audience || '大众'}</span>
+                            <span class="status-badge ${track.status === 'active' ? 'status-active' : 'status-paused'}">
+                                ${track.status === 'active' ? '运行中' : '已暂停'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="track-actions">
+                        <button class="btn btn-success btn-small" onclick="executeNow('${track.id}')">
+                            ▶ 立即执行
+                        </button>
+                        <button class="btn btn-secondary btn-small" onclick="toggleTrack('${track.id}', '${track.status}')">
+                            ${track.status === 'active' ? '⏸ 暂停' : '▶ 启用'}
+                        </button>
+                        <button class="btn btn-danger btn-small" onclick="deleteTrack('${track.id}')">
+                            🗑 删除
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 加载设置
+        async function loadSettings() {
+            try {
+                const response = await fetch(`${API_BASE}/settings`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('dailyCount').value = data.settings.daily_count || 3;
+                    document.getElementById('scheduleTime').value = data.settings.schedule_time || '08:00';
+                    document.getElementById('timezone').value = data.settings.timezone || 'Asia/Shanghai';
+                }
+            } catch (error) {
+                console.error('加载设置失败', error);
+            }
+        }
+        
+        // 保存设置
+        async function saveSettings() {
+            const settings = {
+                daily_count: parseInt(document.getElementById('dailyCount').value),
+                schedule_time: document.getElementById('scheduleTime').value,
+                timezone: document.getElementById('timezone').value
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/settings`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(settings)
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    showToast('设置已保存', 'success');
+                }
+            } catch (error) {
+                showToast('保存设置失败', 'error');
+            }
+        }
+        
+        // 加载历史结果
+        async function loadResults() {
+            try {
+                const response = await fetch(`${API_BASE}/results`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderResults(data.results);
+                }
+            } catch (error) {
+                console.error('加载结果失败', error);
+            }
+        }
+        
+        // 渲染结果列表
+        function renderResults(results) {
+            const container = document.getElementById('resultList');
+            
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p>暂无历史结果</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = results.map(result => `
+                <div class="result-item">
+                    <div class="result-info">
+                        <h4>${result.filename}</h4>
+                        <p>创建时间: ${new Date(result.created_at).toLocaleString('zh-CN')}</p>
+                    </div>
+                    <button class="btn btn-primary btn-small" onclick="downloadResult('${result.filename}')">
+                        📥 下载
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        // 打开添加赛道模态框
+        function openAddTrackModal() {
+            document.getElementById('addTrackModal').classList.add('active');
+        }
+        
+        // 关闭添加赛道模态框
+        function closeAddTrackModal() {
+            document.getElementById('addTrackModal').classList.remove('active');
+            document.getElementById('addTrackForm').reset();
+        }
+        
+        // 添加赛道
+        async function addTrack(event) {
+            event.preventDefault();
+            
+            const track = {
+                name: document.getElementById('trackName').value,
+                keywords: document.getElementById('trackKeywords').value,
+                style: document.getElementById('trackStyle').value,
+                target_audience: document.getElementById('trackAudience').value,
+                note: document.getElementById('trackNote').value
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/tracks`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(track)
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    closeAddTrackModal();
+                    loadTracks();
+                    showToast('赛道添加成功', 'success');
+                }
+            } catch (error) {
+                showToast('添加赛道失败', 'error');
+            }
+        }
+        
+        // 删除赛道
+        async function deleteTrack(trackId) {
+            if (!confirm('确定要删除这个赛道吗？')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/tracks/${trackId}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    loadTracks();
+                    showToast('赛道已删除', 'success');
+                }
+            } catch (error) {
+                showToast('删除赛道失败', 'error');
+            }
+        }
+        
+        // 切换赛道状态
+        async function toggleTrack(trackId, currentStatus) {
+            const newStatus = currentStatus === 'active' ? 'paused' : 'active';
+            
+            try {
+                const response = await fetch(`${API_BASE}/tracks/${trackId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    loadTracks();
+                    showToast(`赛道已${newStatus === 'active' ? '启用' : '暂停'}`, 'success');
+                }
+            } catch (error) {
+                showToast('操作失败', 'error');
+            }
+        }
+        
+        // 立即执行
+        async function executeNow(trackId) {
+            const btn = event.target;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> 执行中...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch(`${API_BASE}/execute`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ track_id: trackId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResultModal(data.results, data.file);
+                    loadResults();
+                } else {
+                    showToast(data.error || '执行失败', 'error');
+                }
+            } catch (error) {
+                showToast('执行失败', 'error');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+        
+        // 显示结果模态框
+        function showResultModal(results, filepath) {
+            const container = document.getElementById('resultContent');
+            
+            container.innerHTML = `
+                <p style="margin-bottom: 16px; color: #2ed573;">✅ 仿写完成！共生成 ${results.length} 篇内容</p>
+                ${results.map((r, i) => `
+                    <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; margin-bottom: 12px;">
+                        <h4 style="margin-bottom: 8px;">${i + 1}. ${r.title}</h4>
+                        <p style="font-size: 0.9rem; color: #666; margin-bottom: 8px;">关键词: ${r.original_keyword}</p>
+                        <p style="font-size: 0.9rem; color: #666;">标签: ${r.tags ? r.tags.join(', ') : ''}</p>
+                    </div>
+                `).join('')}
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="window.open('/api/download/${filepath.split('/').pop()}', '_blank')">
+                        📥 下载 Excel 文件
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('resultModal').classList.add('active');
+        }
+        
+        // 关闭结果模态框
+        function closeResultModal() {
+            document.getElementById('resultModal').classList.remove('active');
+        }
+        
+        // 下载结果
+        function downloadResult(filename) {
+            window.open(`/api/download/${filename}`, '_blank');
+        }
+        
+        // Toast 提示
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

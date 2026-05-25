@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Data files (keep structure, ignore content)
+content_rewriter_data/
+*.xlsx
+*.xls
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Flask
+instance/
+.webassets-cache
+dist/
+build/
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS
+Thumbs.db
